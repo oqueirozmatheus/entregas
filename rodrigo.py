@@ -132,7 +132,8 @@ def confirmar(r):
         carregar.clear()
         if nova:
             hora = datetime.datetime.now(ZoneInfo("America/Sao_Paulo")).strftime('%d/%m às %H:%M')
-            mensagem = f"✅ {tipo} feita: {limpo(r['nome']).split(' ')[0]} (reserva {r['id']})\n{limpo(r['poltrona'])}\n{hora} | {len(salvas)} foto(s)"
+            onde = ", ".join(limpo(r[c]) for c in ['rua', 'numero', 'complemento', 'bairro'] if limpo(r[c]))
+            mensagem = f"✅ {tipo} feita: {limpo(r['nome']).split(' ')[0]}\n📍 {onde or 'endereço não preenchido'}\n💺 {limpo(r['poltrona'])}\n{hora} | {len(salvas)} foto(s)"
             if faltando:
                 mensagem += f"\n⚠️ Faltaram fotos: {', '.join(faltando)}"
             if observacao.strip():
@@ -156,7 +157,7 @@ def mostrar(itens):
         titulo, cor = ("🔄 RETIRADA", "#b45309") if r['tipo'] == 'Retirada' else ("📦 ENTREGA", "#15803d")
         poltrona = "a definir" if r['poltrona_a_definir'] else f"{campos['poltrona']} ({'com' if r['tem_lift'] else 'sem'} lift)"
         guardado = limpo(r['endereco_guardado'])
-        faltas = [nome for c, nome in [('telefone', 'contato'), ('rua', 'rua'), ('numero', 'número'), ('bairro', 'bairro'), ('cep', 'CEP')] if not campos[c]]
+        faltas = [nome for c, nome in [('telefone', 'contato'), ('rua', 'endereço')] if not campos[c]]
         if r['poltrona_a_definir'] and r['tipo'] == 'Entrega':
             faltas.append('poltrona')
 
